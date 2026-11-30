@@ -1,0 +1,32 @@
+appId: ai.docustudio.desktop
+productName: DocuStudio_AI
+copyright: Copyright © 2026 DocuStudio_AI
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - package.json
+extraResources:
+  - from: resources/frontend-standalone
+    to: frontend-standalone
+    filter:
+      - "**/*"
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  artifactName: "${productName}-${version}-${arch}-${target}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: DocuStudio_AI
+portable:
+  artifactName: "${productName}-${version}-${arch}-Portable.${ext}"

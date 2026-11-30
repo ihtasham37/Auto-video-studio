@@ -1,0 +1,6 @@
+{
+  "name": "DocuStudio_AI",
+  "description": "Modular, recoverable, multi-agent AI YouTube video production studio foundation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

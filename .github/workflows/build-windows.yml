@@ -1,0 +1,88 @@
+name: Build DocuStudio_AI Windows Desktop (.exe) & Verify
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify Backend, Agents & Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install -e ".[dev]"
+
+      - name: Run full backend & agent pytest suite
+        run: pytest tests -v --tb=short
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install frontend & desktop dependencies and run checks
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run lint
+          npm --prefix desktop install
+          npm --prefix desktop run compile
+          npm --prefix desktop test
+
+  build-windows-exe:
+    name: Package Windows .exe Installer & Portable (4 GB RAM Client)
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install frontend & desktop dependencies
+        run: |
+          npm --prefix frontend ci
+          npm --prefix desktop install
+
+      - name: Build Next.js standalone bundle & Windows .exe installers
+        run: npm --prefix desktop run build:win
+
+      - name: Upload Windows .exe installers as GitHub Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DocuStudio_AI-Windows-x64
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.blockmap
+          if-no-files-found: error
+
+      - name: Attach .exe installers to GitHub Release on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            desktop/release/*.exe

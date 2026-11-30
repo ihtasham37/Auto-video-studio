@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: #080a10;
+  --color-foreground: #f1f5f9;
+  --color-card: #0e121b;
+  --color-card-foreground: #f1f5f9;
+  --color-popover: #0e121b;
+  --color-popover-foreground: #f1f5f9;
+  --color-primary: #5b6cff;
+  --color-primary-foreground: #f8fafc;
+  --color-secondary: #151b28;
+  --color-secondary-foreground: #e2e8f0;
+  --color-muted: #1b2232;
+  --color-muted-foreground: #94a3b8;
+  --color-accent: #151c2c;
+  --color-accent-foreground: #f1f5f9;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #f8fafc;
+  --color-border: #1e2536;
+  --color-input: #1e2536;
+  --color-ring: #5b6cff;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "docustudio-ai-desktop",
+  "version": "1.0.0",
+  "description": "Lightweight 4 GB RAM friendly DocuStudio_AI Desktop Client & Local Vault Sync (Option 1)",
+  "main": "dist/main.js",
+  "private": true,
+  "author": "DocuStudio_AI",
+  "license": "MIT",
+  "scripts": {
+    "prepare:frontend": "node scripts/prepare-standalone.mjs",
+    "compile": "tsc --noEmit && tsc",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/vault-sync.test.js",
+    "start": "npm run compile && electron .",
+    "build:win": "npm run prepare:frontend && npm run compile && electron-builder --win"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.8.2"
+  }
+}

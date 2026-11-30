@@ -1,0 +1,61 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: docustudio-backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      APP_NAME: ${APP_NAME:-DocuStudio_AI Backend}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      API_V1_PREFIX: ${API_V1_PREFIX:-/api/v1}
+      BACKEND_HOST: 0.0.0.0
+      BACKEND_PORT: 8000
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      RUNTIME_PROVIDER: ${RUNTIME_PROVIDER:-none}
+      RUNTIME_STATE_DIR: /app/data/runtime
+      DATABASE_URL: sqlite:////app/data/docustudio.db
+      STORAGE_BACKEND: local
+      STORAGE_LOCAL_PATH: /app/data/projects
+      CHECKPOINT_RETENTION_COUNT: ${CHECKPOINT_RETENTION_COUNT:-10}
+      MODEL_CACHE_DIR: /app/model_cache
+      MODEL_CACHE_PERSISTENCE: ${MODEL_CACHE_PERSISTENCE:-persistent}
+      TOKEN_PEPPER: ${TOKEN_PEPPER:-}
+      YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID:-}
+      YOUTUBE_CLIENT_SECRET: ${YOUTUBE_CLIENT_SECRET:-}
+      YOUTUBE_REDIRECT_URI: ${YOUTUBE_REDIRECT_URI:-http://localhost:8000/api/v1/youtube/oauth/callback}
+      YOUTUBE_FRONTEND_CALLBACK_URL: ${YOUTUBE_FRONTEND_CALLBACK_URL:-http://localhost:3000}
+      YOUTUBE_TOKEN_ENCRYPTION_KEY: ${YOUTUBE_TOKEN_ENCRYPTION_KEY:-}
+    volumes:
+      - docustudio_data:/app/data
+      - docustudio_model_cache:/app/model_cache
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    container_name: docustudio-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  docustudio_data:
+  docustudio_model_cache:

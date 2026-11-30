@@ -1,0 +1,36 @@
+# Dependencies & virtual environments
+node_modules/
+frontend/node_modules/
+desktop/node_modules/
+.venv/
+backend/.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build outputs
+.next/
+frontend/.next/
+frontend/out/
+desktop/dist/
+desktop/dist-test/
+desktop/resources/
+desktop/release/
+dist/
+build/
+
+# Environment files & secrets
+.env
+.env.local
+.env.*.local
+frontend/.env.local
+backend/.env
+
+# Local workspace data & caches
+data/
+model_cache/
+.pytest_cache/
+*.egg-info/
+*.log
+.DS_Store
