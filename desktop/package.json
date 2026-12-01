@@ -11,7 +11,7 @@
     "compile": "tsc --noEmit && tsc",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/vault-sync.test.js",
     "start": "npm run compile && electron .",
-    "build:win": "npm run prepare:frontend && npm run compile && electron-builder --win"
+    "build:win": "npm run prepare:frontend && npm run compile && electron-builder --win --publish never"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

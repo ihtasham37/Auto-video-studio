@@ -34,12 +34,16 @@ if (fs.existsSync(nextCliPath)) {
     stdio: "inherit",
     env: buildEnv,
   });
-} else {
-  const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
-  execFileSync(npmCmd, ["run", "build"], {
+} else if (process.platform === "win32") {
+  execFileSync(process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", "npm run build"], {
     cwd: FRONTEND_DIR,
     stdio: "inherit",
-    shell: process.platform === "win32",
+    env: buildEnv,
+  });
+} else {
+  execFileSync("npm", ["run", "build"], {
+    cwd: FRONTEND_DIR,
+    stdio: "inherit",
     env: buildEnv,
   });
 }
