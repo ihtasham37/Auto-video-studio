@@ -14,20 +14,35 @@ function copyRecursive(src, dest) {
   if (!fs.existsSync(src)) {
     throw new Error(`Expected directory not found: ${src}`);
   }
-  fs.cpSync(src, dest, { recursive: true, force: true });
+  fs.cpSync(src, dest, { recursive: true, force: true, dereference: true });
 }
 
 console.log("==> Building Next.js frontend in standalone mode for desktop packaging...");
-const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
-execFileSync(npmCmd, ["run", "build"], {
-  cwd: FRONTEND_DIR,
-  stdio: "inherit",
-  env: {
-    ...process.env,
-    NODE_ENV: "production",
-    NEXT_OUTPUT_MODE: "standalone",
-  },
-});
+
+const buildEnv = {
+  ...process.env,
+  NODE_ENV: "production",
+  NEXT_OUTPUT_MODE: "standalone",
+};
+
+const nextCliPath = path.join(FRONTEND_DIR, "node_modules", "next", "dist", "bin", "next");
+
+if (fs.existsSync(nextCliPath)) {
+  // Invoke Node directly on Next.js CLI to avoid Windows Node 22+ EINVAL when spawning npm.cmd
+  execFileSync(process.execPath, [nextCliPath, "build"], {
+    cwd: FRONTEND_DIR,
+    stdio: "inherit",
+    env: buildEnv,
+  });
+} else {
+  const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
+  execFileSync(npmCmd, ["run", "build"], {
+    cwd: FRONTEND_DIR,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+    env: buildEnv,
+  });
+}
 
 const standaloneSrc = path.join(FRONTEND_DIR, ".next", "standalone");
 const staticSrc = path.join(FRONTEND_DIR, ".next", "static");

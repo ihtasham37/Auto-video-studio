@@ -26,9 +26,9 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useStudio } from "@/components/layout/studio-shell";
 import { BackendRequestError } from "@/lib/api-client";
+import { ModeSelectionCards } from "@/components/production/mode-selection-cards";
 import {
   MOTION_STYLES,
-  PRODUCTION_MODES,
   VIDEO_STYLES,
   VIDEO_TYPES,
 } from "@/lib/constants";
@@ -398,38 +398,12 @@ export function NewProjectView() {
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <Label>Production Mode (Preserved & Locked)</Label>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {PRODUCTION_MODES.map((mode) => {
-                    const selected = productionMode === mode.id;
-                    return (
-                      <button
-                        key={mode.id}
-                        type="button"
-                        onClick={() => setProductionMode(mode.id)}
-                        aria-pressed={selected}
-                        className={`flex flex-col items-start justify-between rounded-lg border p-4 text-left transition-colors cursor-pointer ${
-                          selected
-                            ? "border-primary bg-primary/10"
-                            : "border-border bg-background/60 hover:border-slate-700"
-                        }`}
-                      >
-                        <div className="flex w-full items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-slate-100">
-                            {mode.label}
-                          </span>
-                          {selected && (
-                            <Check className="h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
-                          )}
-                        </div>
-                        <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
-                          {mode.summary}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
+                <ModeSelectionCards
+                  selectedMode={productionMode}
+                  onSelectMode={(mode) => setProductionMode(mode)}
+                />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

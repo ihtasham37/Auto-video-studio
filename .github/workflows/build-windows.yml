@@ -68,7 +68,12 @@ jobs:
           npm --prefix frontend ci
           npm --prefix desktop install
 
+      - name: Run desktop unit tests
+        run: npm --prefix desktop test
+
       - name: Build Next.js standalone bundle & Windows .exe installers
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: npm --prefix desktop run build:win
 
       - name: Upload Windows .exe installers as GitHub Artifacts

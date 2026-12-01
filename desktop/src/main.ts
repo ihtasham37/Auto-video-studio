@@ -213,6 +213,7 @@ async function startFrontendServer(): Promise<string> {
 
   nextServerProc = spawn(process.execPath, [path.join(standaloneRoot, "server.js")], {
     cwd: standaloneRoot,
+    windowsHide: true,
     env: {
       ...process.env,
       ELECTRON_RUN_AS_NODE: "1",

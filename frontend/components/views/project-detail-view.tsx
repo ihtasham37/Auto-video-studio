@@ -62,6 +62,10 @@ import {
   getProjectStatusDisplay,
   getStageStatusDisplay,
 } from "@/lib/formatters";
+import {
+  getModeWorkspaceHref,
+  getProductionModeSpec,
+} from "@/lib/production-modes";
 import type {
   CheckpointResponse,
   ProjectDetailResponse,
@@ -354,6 +358,13 @@ export function ProjectDetailView({ projectId }: ProjectDetailViewProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Link href={getModeWorkspaceHref(projectId, project.production_mode)}>
+            <Button size="sm">
+              <Workflow className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Open Mode Studio</span>
+            </Button>
+          </Link>
+
           <Link href={`/projects/${encodeURIComponent(projectId)}/script`}>
             <Button variant="outline" size="sm">
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -443,6 +454,45 @@ export function ProjectDetailView({ projectId }: ProjectDetailViewProps) {
           </Button>
         </div>
       </div>
+
+      {/* Locked Production Mode Control Room Banner */}
+      {(() => {
+        const modeSpec = getProductionModeSpec(project.production_mode);
+        return (
+          <Card glass>
+            <CardContent className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span
+                    className={`inline-flex items-center gap-1.5 font-semibold ${modeSpec.accentTextClass}`}
+                  >
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      Locked Production Mode: {modeSpec.label} ({modeSpec.code})
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="text-slate-600">
+                    ·
+                  </span>
+                  <span className="font-mono text-slate-400">
+                    {modeSpec.stages.length}-Stage Visual Workflow
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300">{modeSpec.tagline}</p>
+              </div>
+              <Link
+                href={getModeWorkspaceHref(projectId, project.production_mode)}
+                className="shrink-0"
+              >
+                <Button variant="outline" size="sm">
+                  <Workflow className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Open {modeSpec.label} Workspace</span>
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       {/* Recovery Readiness Banner */}
       <Card glass>
